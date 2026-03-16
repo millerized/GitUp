@@ -55,6 +55,45 @@
   XCTAssertTrue([[NSFileManager defaultManager] removeItemAtPath:path error:NULL]);
 }
 
+- (void)testOpenReftableRepository {
+  NSString* path = [NSTemporaryDirectory() stringByAppendingPathComponent:[[NSProcessInfo processInfo] globallyUniqueString]];
+
+  // Skip if local Git doesn't support creating reftable repositories.
+  NSString* output = [self runGitCLTWithRepository:nil command:@"init", @"--ref-format=reftable", path, nil];
+  if (!output) {
+    [[NSFileManager defaultManager] removeItemAtPath:path error:NULL];
+    return;
+  }
+
+  GCRepository* repo = [[GCRepository alloc] initWithExistingLocalRepository:path error:NULL];
+  XCTAssertNotNil(repo);
+  XCTAssertFalse(repo.readOnly);
+
+  NSString* storage = [self runGitCLTWithRepository:nil command:@"-C", path, @"config", @"--local", @"--get", @"extensions.refStorage", nil];
+  XCTAssertTrue(storage && [[storage lowercaseString] containsString:@"reftable"]);
+
+  XCTAssertTrue([[NSFileManager defaultManager] removeItemAtPath:path error:NULL]);
+}
+
+- (void)testOpenReftableLiveRepository {
+  NSString* path = [NSTemporaryDirectory() stringByAppendingPathComponent:[[NSProcessInfo processInfo] globallyUniqueString]];
+
+  // Skip if local Git doesn't support creating reftable repositories.
+  NSString* output = [self runGitCLTWithRepository:nil command:@"init", @"--ref-format=reftable", path, nil];
+  if (!output) {
+    [[NSFileManager defaultManager] removeItemAtPath:path error:NULL];
+    return;
+  }
+
+  GCLiveRepository* repository = [[GCLiveRepository alloc] initWithExistingLocalRepository:path error:NULL];
+  XCTAssertNotNil(repository);
+  XCTAssertFalse(repository.bare);
+  XCTAssertFalse(repository.readOnly);
+
+  repository = nil;
+  XCTAssertTrue([[NSFileManager defaultManager] removeItemAtPath:path error:NULL]);
+}
+
 @end
 
 @implementation GCEmptyRepositoryTests (GCRepository)

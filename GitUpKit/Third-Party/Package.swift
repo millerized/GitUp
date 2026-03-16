@@ -113,7 +113,6 @@ let package = Package(
                     "update-xcode.sh",
                     
                     // ./deps/
-                    "deps/chromium-zlib",
                     "deps/llhttp",
                     "deps/ntlmclient",
                     "deps/pcre",
@@ -123,6 +122,8 @@ let package = Package(
                     
                     // ./deps/
                     "deps/xdiff/CMakeLists.txt",
+                    "deps/reftable/CMakeLists.txt",
+                    "deps/reftable/LICENSE",
                     
                     // ./src/
                     "src/cli",
@@ -155,7 +156,7 @@ let package = Package(
                     "include/git2/stdint.h",
                     
                 ],
-                sources: ["deps/xdiff", "src"],
+                sources: ["deps/xdiff", "deps/reftable", "src"],
                 resources: nil,
                 publicHeadersPath: "include",
                 cSettings: [
@@ -165,6 +166,7 @@ let package = Package(
                     .headerSearchPath("deps/llhttp"),
                     .headerSearchPath("deps/ntlmclient"),
                     .headerSearchPath("deps/xdiff"),
+                    .headerSearchPath("deps/reftable"),
                     
                     .define("HAVE_QSORT_R_BSD"),
                     .define("_FILE_OFFSET_BITS", to: "64"),
@@ -186,8 +188,8 @@ let package = Package(
                     .define("GIT_REGEX_REGCOMP_L"),
                     .define("GIT_NTLM", to: "1"),
                     .define("GIT_HTTPS", to: "1"),
-                    .define("GIT_SECURE_TRANSPORT", to: "1"),
-                    .define("GIT_SHA1_COLLISIONDETECT", to: "1"),
+                    .define("GIT_HTTPS_SECURETRANSPORT", to: "1"),
+                    .define("GIT_SHA1_BUILTIN", to: "1"),
                     .define("GIT_SSH_MEMORY_CREDENTIALS", to: "1"),
                     .define("GIT_SSH", to: "1"),
                     
@@ -207,7 +209,7 @@ let package = Package(
                     // Options set when USE_SHA1="CollisionDetection" (default value)
                     // See libgit2/cmake/SelectHashes.cmake, libgit2/src/util/CMakeLists.txt
                     .define("USE_SHA1", to: "CollisionDetection"),
-                    .define("GIT_SHA1_COLLISIONDETECT", to: "1"),
+                    .define("GIT_SHA1_BUILTIN", to: "1"),
                     .define("SHA1DC_NO_STANDARD_INCLUDES", to: "1"),
                     .define("SHA1DC_CUSTOM_INCLUDE_SHA1_C", to: "\"git2_util.h\""),
                     .define("SHA1DC_CUSTOM_INCLUDE_UBC_CHECK_C", to: "\"git2_util.h\""),
